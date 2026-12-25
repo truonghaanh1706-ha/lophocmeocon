@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chọn bộ icon & nền — Lớp học mèo con</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  body { user-select: auto; }
+  .pg { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .pg h1 { font-size: 28px; margin: 6px 0; }
+  .pg h2 { font-size: 22px; margin: 26px 0 4px; }
+  .pg p.lead { color: var(--soft); font-weight: 600; margin: 4px 0 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .opt { background: #fff; border-radius: 24px; padding: 14px; box-shadow: 0 5px 0 #0001; border: 4px solid transparent; display: flex; flex-direction: column; }
+  .opt.sel { border-color: var(--ok); }
+  .opt h3 { margin: 0; font-size: 20px; }
+  .opt .d { color: var(--soft); font-size: 14px; font-weight: 600; margin: 2px 0 10px; }
+  .smp { font-size: 40px; line-height: 1.35; letter-spacing: 4px; word-break: break-all; flex: 1; }
+  .smp small { display: block; font-size: 13px; letter-spacing: 0; color: var(--soft); font-weight: 600; margin-top: 8px; }
+  .mock { background: var(--bg); border-radius: 16px; padding: 10px; margin: 10px 0; text-align: center; }
+  .mock .ask { background: #fff; border-radius: 12px; padding: 6px 10px; font-size: 15px; text-align: left; }
+  .mock .big3 { font-size: 46px; margin: 8px 0; }
+  .mock .ans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mock .ans span { background: #fff; border-radius: 14px; font-size: 40px; padding: 6px 0; box-shadow: 0 4px 0 #0002; }
+  .choose { margin-top: 10px; padding: 12px; border-radius: 99px; background: var(--sun); font-size: 18px; box-shadow: 0 5px 0 #0002; }
+  .opt.sel .choose { background: var(--ok); color: #fff; }
+  .prev { position: relative; height: 300px; border-radius: 16px; overflow: hidden; }
+  .prev .ttl { position: absolute; left: 0; right: 0; top: 78px; text-align: center; z-index: 1; font-size: 30px; }
+  .prev .ttl span { display: block; font-size: 52px; line-height: 1; }
+  .prev.bg-space .ttl { color: #fff; }
+  .topbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; background: var(--bg); padding: 10px 0; z-index: 5; }
+  .topbar .pill { text-decoration: none; color: var(--ink); }
+  .fs { flex: 1; } .fs .nums { font-size: 40px; font-weight: 800; color: #F0573E; line-height: 1.2; } .fs b { font-size: 30px; } .fs p { font-size: 18px; margin: 6px 0 0; }
+  #msg { color: var(--ok); font-size: 16px; }
+  .prev .ttl .cat svg { width: 70px; display: block; margin: 0 auto; }
+  .prev.pin .scene.in { position: absolute; }
+  .prev.pin > div:not(.scene) { position: relative; z-index: 1; }
+  .mbar { background: var(--practice); color: #fff; padding: 10px 14px; border-radius: 0 0 16px 16px; font-size: 18px; }
+  .mq { background: #fff; margin: 14px 14px 0; border-radius: 14px; padding: 8px 12px; font-size: 16px; }
+  .mo { text-align: center; font-size: 48px; margin: 10px 0; }
+  .ma { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 14px; }
+  .ma span { background: #fff; border-radius: 14px; text-align: center; font-size: 40px; font-weight: 900; color: #2B9BE8; box-shadow: 0 4px 0 #0002; }
+.mascbig svg { width: 140px; display: block; margin: 12px auto; filter: drop-shadow(0 6px 0 #0001); }
+</style>
+</head>
+<body>
+<div class="pg">
+  <div class="topbar">
+    <a class="pill pri" href="index.html">▶ Mở web học với lựa chọn này</a>
+    <span id="msg"></span>
+  </div>
+  <h1>🎨 Chọn bộ icon & nền trang chủ</h1>
+  <p class="lead">Bấm "Chọn" ở mẫu bạn thích — lựa chọn được lưu ngay và áp dụng cho toàn bộ web. Cũng đổi được trong ⚙️ ở trang chủ.</p>
+
+  <h2>1. Bộ icon (dùng cho mọi hình trong bài học)</h2>
+  <p class="lead">Cùng một nội dung, vẽ theo 4 phong cách. Ba bộ đầu là bộ hình mã nguồn mở, đã lưu sẵn trong thư mục <code>fonts/</code> nên dùng được khi không có mạng.</p>
+  <div class="cards" id="icons"></div>
+
+  <h2>2. Font chữ</h2>
+  <p class="lead">Tất cả đều có đủ dấu tiếng Việt. Nhìn kỹ hình dáng các chữ số vì bé sẽ học số theo font này.</p>
+  <div class="cards" id="fonts"></div>
+
+  <h2>3. Linh vật mèo trên trang chủ</h2>
+  <div class="cards" id="mascs"></div>
+
+  <h2>4. Nền trang chủ</h2>
+  <div class="cards" id="bgs"></div>
+
+  <h2>5. Nền các màn hình học</h2>
+  <p class="lead">Dùng cho mọi màn hình bên trong (Học số, Luyện tập, Tư duy, Tiếng Anh, Kỹ năng sống). Hình trang trí được làm mờ để bé tập trung vào bài.</p>
+  <div class="cards" id="bgins"></div>
+</div>
+
+<script src="theme.js"></script>
+<script>
+const KEY = 'hocso';
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
+const cur = () => Object.assign({ ico: 'noto', txt: 'nunito', bg: 'forest', bgIn: 'sky', masc: 'hoc' }, read());
+function choose(k, v) {
+  const s = read(); s[k] = v;
+  try { localStorage.setItem(KEY, JSON.stringify(s)); document.getElementById('msg').textContent = '✔ Đã lưu'; }
+  catch (e) { document.getElementById('msg').textContent = 'Không lưu được trên trình duyệt này — hãy đổi trong ⚙️ ở trang chủ.'; }
+  render();
+}
+const SAMPLE = '🐶🐱🐰🐻🐼🐵🐷🐸🦊🐯🐘🦁 🍎🍌🍊🍇🍓🍉 🚗🚌🚲✈️🚆 ⭐🎈🌸🦋🐟🐥 👟🧢☂️🧣🎁🥕 🔴🟡🔵🟢 🔢🎯🧩🔤 👍🌟👏🥳🏆🔥';
+function render() {
+  const c = cur();
+  document.getElementById('icons').innerHTML = ICONSETS.map(([id, name, desc]) => `
+    <div class="opt ico-${id} ${c.ico === id ? 'sel' : ''}">
+      <h3>${name}</h3><div class="d">${desc}</div>
+      <div class="mock"><div class="ask">🔊 Có mấy quả táo?</div><div class="big3">🍎🍎🍎</div>
+        <div class="ans"><span>🐶</span><span>🐰</span><span>👟</span></div></div>
+      <div class="smp">${SAMPLE}</div>
+      <button class="choose" data-k="ico" data-v="${id}">${c.ico === id ? '✔ Đang dùng' : 'Chọn bộ này'}</button>
+    </div>`).join('');
+  document.getElementById('fonts').innerHTML = FONTS.map(([id, name, desc]) => `
+    <div class="opt ico-${c.ico} txt-${id} ${c.txt === id ? 'sel' : ''}">
+      <h3>${name}</h3><div class="d">${desc}</div>
+      <div class="fs"><div class="nums">1 2 3 4 5 6 7 8 9 10</div><b>Lớp học mèo con</b><p>🔊 Có mấy quả táo? Giỏi quá!<br>Bạn nào bị mất giày?<br>Hello, how are you?</p></div>
+      <button class="choose" data-k="txt" data-v="${id}">${c.txt === id ? '✔ Đang dùng' : 'Chọn font này'}</button>
+    </div>`).join('');
+  document.body.dataset.ico = c.ico; document.body.dataset.txt = c.txt;
+  document.getElementById('bgs').innerHTML = BGS.map(([id, name]) => `
+    <div class="opt ${c.bg === id ? 'sel' : ''}">
+      <h3>${name}</h3><div class="d">&nbsp;</div>
+      <div class="prev bg-${id}">${scene(id)}<div class="ttl"><span class="cat">${mascot(c.masc)}</span>Lớp học mèo con</div></div>
+      <button class="choose" data-k="bg" data-v="${id}">${c.bg === id ? '✔ Đang dùng' : 'Chọn nền này'}</button>
+    </div>`).join('');
+  document.getElementById('mascs').innerHTML = MASCOTS.map(([id, name]) => `
+    <div class="opt ${c.masc === id ? 'sel' : ''}">
+      <h3>${name}</h3><div class="d">&nbsp;</div>
+      <div class="mascbig">${mascot(id)}</div>
+      <button class="choose" data-k="masc" data-v="${id}">${c.masc === id ? '✔ Đang dùng' : 'Chọn mèo này'}</button>
+    </div>`).join('');
+  document.getElementById('bgins').innerHTML = BGS.map(([id, name]) => `
+    <div class="opt ${c.bgIn === id ? 'sel' : ''}">
+      <h3>${name}</h3><div class="d">&nbsp;</div>
+      <div class="prev pin bg-${id}">${scene(id, true)}<div class="mbar">◀ &nbsp;Luyện tập</div>
+        <div class="mq">🔊 Có mấy quả táo?</div><div class="mo">🍎🍎🍎</div><div class="ma"><span>2</span><span>3</span><span>4</span></div></div>
+      <button class="choose" data-k="bgIn" data-v="${id}">${c.bgIn === id ? '✔ Đang dùng' : 'Chọn nền này'}</button>
+    </div>`).join('');
+}
+document.addEventListener('click', e => { const b = e.target.closest('.choose'); if (b) choose(b.dataset.k, b.dataset.v); });
+render();
+</script>
+</body>
+</html>
