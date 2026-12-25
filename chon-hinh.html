@@ -72,9 +72,10 @@
   <div class="cards" id="bgins"></div>
 </div>
 
+<script src="ho-so.js"></script>
 <script src="theme.js"></script>
 <script>
-const KEY = 'hocso';
+const KEY = SAVE_KEY; // hồ sơ của bé đang học
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
 const cur = () => Object.assign({ ico: 'noto', txt: 'nunito', bg: 'forest', bgIn: 'sky', masc: 'hoc' }, read());
 function choose(k, v) {

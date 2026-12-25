@@ -26,7 +26,7 @@ const chug = n => range(0, n).forEach(i => BAND.play('lac', .3, .9 + i * .24));
 /* ---------- Bài của từng ga, theo tuổi ---------- */
 const TRAIN_SET = {
   3: { num: ['count', 'listen', 'same', 'tap', 'feed'], c: { lo: 1, hi: 5 }, n: 4, logic: ['Màu sắc', 'To – nhỏ', 'Bóng của ai', 'Tìm hình khác loại'], play: 2 },
-  4: { num: ['count', 'listen', 'group', 'more', 'tap', 'feed'], c: { lo: 1, hi: 10 }, n: 5, logic: ['Bóng của ai', 'Bạn nào trốn mất?', 'Đi cùng nhau', 'Tìm chỗ khác', 'Bạn nào bị thiếu?', 'Lật hình ghi nhớ'], play: 3 },
+  4: { num: ['count', 'listen', 'group', 'more', 'tap', 'feed'], c: { lo: 1, hi: 10 }, n: 5, logic: ['Bóng của ai', 'Bạn nào trốn mất?', 'Đi cùng nhau', 'Tìm chỗ khác', 'Bạn nào bị thiếu?', 'Lật hình ghi nhớ', 'Vị trí', 'So sánh', 'Nặng – nhẹ'], play: 3 },
   5: { num: ['next', 'order', 'more', 'count'], c: { lo: 1, hi: 20 }, n: 6, logic: ['Quy luật', 'Phân loại', 'Chuyện gì tiếp theo?', 'Đủ hay thiếu?', 'Tìm chỗ khác', 'Lật hình ghi nhớ'], play: 3 }
 };
 function trainLearn() {
@@ -51,14 +51,16 @@ function trainTile() {
     <span class="trdots">${STOPS.map((s, i) => `<i class="${i < p ? 'd' : i === p ? 'c' : ''}">${s.ic}</i>`).join('')}</span></span></button>`;
 }
 
-/* ---------- Chọn tuổi (hỏi một lần, đổi lại trong ⚙️) ---------- */
+/* ---------- Chọn tuổi (tàu hỏi lần đầu; đổi lúc nào cũng được bằng nút 🎂 ở trang chủ hoặc trong ⚙️) ---------- */
 function setAge(a) { S.age = a; S.all = 0; save(); }
 function askAge(next) {
   const area = frame('Con mấy tuổi?', 'train', home);
   const cake = n => `<svg viewBox="0 0 120 110"><g>${range(0, n).map(i => { const x = 60 + (i - (n - 1) / 2) * 17; return `<rect x="${x - 4}" y="26" width="8" height="26" rx="3" fill="${['#5AB0F0', '#FFB938', '#3CC47C', '#B58CFF', '#FF7A59'][i]}"/><path d="M${x} 8q9 11 0 17q-9-6 0-17Z" fill="#FFB020"/>`; }).join('')}</g>
     <path d="M14 58Q14 48 26 48H94Q106 48 106 58V96Q106 104 98 104H22Q14 104 14 96Z" fill="#FFD9A8"/><path d="M14 58Q14 48 26 48H94Q106 48 106 58V66q-8 12-15 0q-8 12-15 0q-8 12-16 0q-8 12-15 0q-8 12-16 0q-8 12-15 0Z" fill="#FF8FB8"/></svg>`;
-  area.innerHTML = `<div class="agebox"><h2>Con mấy tuổi rồi nhỉ?</h2><div class="ages">${[3, 4, 5].map(n => `<button data-a="${n}">${cake(n)}<b class="c${n}">${n}</b><small>tuổi</small></button>`).join('')}</div>
-    <p class="hint">Bố mẹ chọn giúp bé: web sẽ chọn bài vừa sức và gọn bớt trang chủ. Đổi lại được trong ⚙️.</p></div>`;
+  area.innerHTML = `<div class="agebox"><h2>Con mấy tuổi rồi nhỉ?</h2><div class="ages">${[3, 4, 5].map(n => `<button data-a="${n}" class="${n === S.age ? 'on' : ''}">${cake(n)}<b class="c${n}">${n}</b><small>tuổi</small></button>`).join('')}</div>
+    <p class="hint">Bố mẹ chọn giúp bé: web sẽ chọn bài vừa sức và gọn bớt trang chủ. Đổi lúc nào cũng được ở trang chủ.</p>
+    ${KIDS.list.length < 2 ? '<div class="row"><button class="pill" id="kadd">➕ Nhà có thêm bé</button></div>' : ''}</div>`;
+  if ($('#kadd')) $('#kadd').onclick = () => { tick(); kidForm(); };
   area.onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; setAge(+b.dataset.a); ding(); next(); };
   later(() => say('Con mấy tuổi rồi nhỉ?'), 300);
 }

@@ -4,10 +4,10 @@
    Tranh lưu ngay trên máy (localStorage 'hocso-tranh', tối đa 6 bức, thu nhỏ); 2 bức mới nhất treo trong nhà mèo. */
 const ART_MAX = 6;
 let ART = [];
-try { ART = JSON.parse(localStorage.getItem('hocso-tranh') || '[]'); } catch (e) { }
+try { ART = JSON.parse(localStorage.getItem(ART_KEY) || '[]'); } catch (e) { }
 if (!Array.isArray(ART)) ART = [];
 ART = ART.filter(a => typeof a === 'string' && /^data:image\/(png|jpeg);base64,[\w+/=]+$/.test(a));
-const artSave = () => { try { localStorage.setItem('hocso-tranh', JSON.stringify(ART)); return true; } catch (e) { return false; } };
+const artSave = () => { try { localStorage.setItem(ART_KEY, JSON.stringify(ART)); return true; } catch (e) { return false; } };
 // khung tranh của bé trong phòng mèo (petRoom, toạ độ 800×480)
 const artRoom = () => ART.slice(0, 2).map((a, i) => { const [x, y] = [[166, 192], [664, 100]][i]; return `<g><rect x="${x}" y="${y}" width="124" height="92" rx="8" fill="#F0573E"/><rect x="${x + 7}" y="${y + 7}" width="110" height="78" fill="#fff"/><image href="${a}" x="${x + 7}" y="${y + 7}" width="110" height="78" preserveAspectRatio="xMidYMid meet"/></g>`; }).join('');
 

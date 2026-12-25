@@ -159,7 +159,9 @@ const traceQ = (text, label, speak) => ({ name: 'Tập tô', run(area, done) {
 const traceNumQ = n => traceQ(String(n), `Con tô số <b>${n}</b> nào! Đưa mèo đi ăn cá nhé`, `Con tô số ${VI_NUM[n]} nào! Đưa mèo đi ăn cá nhé!`);
 
 function traceNum(n) {
+  const to = k => ({ label: `Tô số ${k}`, fn: () => traceNum(k) });
   play({
+    nav: { prev: n > 1 && to(n - 1), next: n < 20 && to(n + 1) },
     name: `Tập tô số ${n}`, seq: [traceNumQ(n)], endText: `Con đã tô được số ${n}!`, endSay: `Giỏi lắm! Con đã tô được số ${VI_NUM[n]}!`,
     onEnd() { S.tr[n] = 1; save(); }, after: { label: `🎯 Luyện tập số ${n} ▶`, fn: () => drill(n) }
   }, 'learn', () => learnNum(n));
@@ -196,21 +198,21 @@ function abcOthers(L, pool, k) {
 const abcOpts = (L, c, f) => shuffle([L, ...abcOthers(L, c.pool, 2)]).map(o => ({ h: f(o), ok: o === L }));
 const abcPick = c => c.one || pick(c.pool);
 const ABC_GAMES = [
-  { name: 'Nghe và chọn chữ', run(area, done, c) {
+  { ic: '👂🏻', name: 'Nghe và chọn chữ', run(area, done, c) {
     const L = abcPick(c);
     ask(area, { text: 'Nghe xem, chữ nào đây?', speak: `Chữ ${L[2]} đâu nhỉ? Chữ ${L[2]}, ${L[4]}`, opts: abcOpts(L, c, o => abcH(o[1], ABC.indexOf(o))), done });
   } },
-  { name: 'Chữ đứng đầu', run(area, done, c) {
+  { ic: '🥇', name: 'Chữ đứng đầu', run(area, done, c) {
     const L = abcPick(c);
     ask(area, { text: `Tiếng <b>“${L[5]}”</b> bắt đầu bằng chữ nào?`, speak: `${L[4]}. Tiếng ${L[5]} bắt đầu bằng chữ nào?`, stage: `<span class="mid">${L[3]}</span>`,
       opts: abcOpts(L, c, o => abcH(o[1], ABC.indexOf(o))), done });
   } },
-  { name: 'Hình nào có chữ này', run(area, done, c) {
+  { ic: '🖼️', name: 'Hình nào có chữ này', run(area, done, c) {
     const L = abcPick(c);
     ask(area, { text: `Hình nào bắt đầu bằng chữ <b>${L[1]}</b>?`, speak: `Hình nào bắt đầu bằng chữ ${L[2]}?`, stage: `<span class="huge c${ABC.indexOf(L) % 6}">${L[1]}</span>`,
       opts: abcOpts(L, c, o => `${o[3]}<small>${o[4]}</small>`), done });
   } },
-  { name: 'Chữ hoa – chữ thường', run(area, done, c) {
+  { ic: '👯', name: 'Chữ hoa – chữ thường', run(area, done, c) {
     const L = abcPick(c);
     ask(area, { text: 'Chữ thường nào là bạn của chữ hoa này?', speak: `Đây là chữ ${L[2]} hoa. Con tìm chữ ${L[2]} thường nhé!`, stage: `<span class="huge c${ABC.indexOf(L) % 6}">${L[0]}</span>`,
       opts: abcOpts(L, c, o => abcH(o[1], 0)), done });
@@ -218,8 +220,8 @@ const ABC_GAMES = [
 ];
 
 function abcMenu() {
-  const area = frame('Chữ cái', 'abc', home), n = ABC.filter(L => S.abc[L[1]]).length;
-  area.innerHTML = `<p class="hint" style="text-align:center;margin:0 0 4px">Chạm một chữ để nghe và tập tô · ✅ là chữ con đã tô xong (${n}/${ABC.length})</p>` +
+  const area = frame('Học chữ', 'abc', home), n = ABC.filter(L => S.abc[L[1]]).length;
+  area.innerHTML = hubTabs('abc', 'abc') + `<p class="hint" style="text-align:center;margin:0 0 4px">Chạm một chữ để nghe và tập tô · ✅ là chữ con đã tô xong (${n}/${ABC.length})</p>` +
     ABC_GROUPS.map(([a, b], g) => `<section class="grp"><div class="grp-h"><h2>${ABC[a][0]} – ${ABC[b][0]}</h2><button class="pill pri" data-g="${g}">🎯 Ôn ${ABC[a][0]} – ${ABC[b][0]}</button></div>
       <div class="grid20 gridabc">${range(a, b - a + 1).map(i => `<button data-n="${i}" class="${S.abc[ABC[i][1]] ? 'dn' : ''}">${abcH(ABC[i][0] + `<i>${ABC[i][1]}</i>`, i)}</button>`).join('')}</div></section>`).join('');
   area.onclick = e => {
@@ -227,6 +229,20 @@ function abcMenu() {
     if (g) { const [x, y] = ABC_GROUPS[+g.dataset.g]; return play({ name: `Ôn chữ ${ABC[x][0]} – ${ABC[y][0]}`, mix: ABC_GAMES }, 'abc', abcMenu, { pool: ABC.slice(x, y + 1) }); }
     if (b) abcLearn(+b.dataset.n);
   };
+  bindHub(area);
+}
+function abcPractice() {
+  const area = frame('Học chữ', 'abc', home), all = ABC_GROUPS.length, r = S.ar ?? 0, [x, y] = ABC_GROUPS[r] || [0, ABC.length - 1], nm = `${ABC[x][0]} – ${ABC[y][0]}`;
+  area.innerHTML = hubTabs('abc', 'ltc') + `<div class="rangebox"><b>Con ôn nhóm chữ nào?</b>
+      <div class="chips">${[...ABC_GROUPS.map(([a, b]) => `${ABC[a][0]} – ${ABC[b][0]}`), 'Tất cả'].map((t, i) => `<button data-r="${i}" class="${i === Math.min(r, all) ? 'on' : ''}">${t}</button>`).join('')}</div></div>` + tilesHTML(ABC_GAMES);
+  area.onclick = e => {
+    const c = e.target.closest('[data-r]'), b = e.target.closest('.tile');
+    if (c) { S.ar = +c.dataset.r; save(); tick(); return abcPractice(); }
+    if (!b) return;
+    const i = +b.dataset.i;
+    play(i < 0 ? { name: `Ôn chữ ${nm}`, mix: ABC_GAMES } : ABC_GAMES[i], 'abc', abcPractice, { pool: ABC.slice(x, y + 1) });
+  };
+  bindHub(area);
 }
 function abcLearn(i) {
   const L = ABC[i], area = frame(`Chữ ${L[0]}`, 'abc', abcMenu), last = ABC.length - 1;
@@ -245,7 +261,9 @@ function abcLearn(i) {
 }
 function abcTrace(i) {
   const L = ABC[i], q = (c, t) => traceQ(c, `Con tô chữ <b>${c}</b> ${t} nào!`, `Con tô chữ ${L[2]} ${t} nào! Đưa mèo đi ăn cá nhé!`);
+  const to = k => ({ label: `Tô chữ ${ABC[k][0]}`, fn: () => abcTrace(k) });
   play({
+    nav: { prev: i > 0 && to(i - 1), next: i < ABC.length - 1 && to(i + 1) },
     name: `Tập tô chữ ${L[0]}`, seq: [q(L[0], 'hoa'), q(L[1], 'thường')], endText: `Con đã tô được chữ ${L[0]}!`, endSay: `Giỏi lắm! Con đã tô được chữ ${L[2]}!`,
     onEnd() { S.abc[L[1]] = 1; save(); }, after: { label: `🎯 Ôn chữ ${L[0]} ▶`, fn: () => abcQuiz(i) }
   }, 'abc', () => abcLearn(i));

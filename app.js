@@ -14,7 +14,7 @@ const GROUPS = [[1, 5], [6, 10], [11, 15], [16, 20]];
 
 const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
 let saved = {};
-try { saved = JSON.parse(localStorage.getItem('hocso') || '{}'); } catch (e) { }
+try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (e) { }
 const S = Object.assign({ stars: 0, r: 0, len: 5, sound: true, music: true, mic: 1, rate: 0.7, ico: 'noto', txt: 'nunito', bg: 'meadow', bgIn: 'sky', mr: 1, first: today, done: {}, life: {}, lv: {}, lf: {} }, saved);
 if (!RANGES[S.r]) S.r = 0;
 if (!S.masV) { S.masc = 'balo'; S.masV = 1; } // linh vật chính: Mèo đi học
@@ -29,7 +29,7 @@ if (S.ico === 'noto' && !NOTO_OK) S.ico = 'twemoji';
 if (![5, 10, 20][S.mr]) S.mr = 1;
 if (!BGS.some(b => b[0] === S.bg)) S.bg = 'meadow';
 if (!BGS.some(b => b[0] === S.bgIn)) S.bgIn = 'sky';
-const save = () => { try { localStorage.setItem('hocso', JSON.stringify(S)); } catch (e) { } };
+const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } };
 save();
 const applyTheme = () => { document.body.dataset.ico = S.ico; document.body.dataset.txt = S.txt; };
 applyTheme();
@@ -239,9 +239,11 @@ function show(html, isHome) {
 }
 const BARPOSE = { adv: 'dung', duel: 'cup', dir: 'sao', eggs: 'tim', learn: 'hocso', practice: 'luyentap', logic: 'tuduy', math: 'congtru', english: 'tienganh', life: 'kynang', game: 'game', abc: 'doc', pet: 'tim' };
 function frame(title, cls, back) {
-  show(`<header class="bar ${cls}"><button class="ic" id="back" aria-label="Quay lại">◀</button><h1>${title}</h1>
+  // màn cấp 1: quay lại cũng chính là về trang chủ → chỉ cần nút 🏠
+  show(`<header class="bar ${cls}">${back === home ? '' : '<button class="ic" id="back" aria-label="Quay lại">◀</button>'}<button class="ic" id="gohome" aria-label="Về trang chủ">🏠</button><h1>${title}</h1>
     <span class="barcat">${pose(BARPOSE[cls] || 'doc')}</span><div class="stars">⭐ <b id="st">${S.stars}</b></div></header><main id="area"></main>`);
-  $('#back').onclick = back;
+  if ($('#back')) $('#back').onclick = back;
+  $('#gohome').onclick = () => home();
   return $('#area');
 }
 const warnHTML = () => noVi()
@@ -263,13 +265,13 @@ function home(mode) {
   const k = stickerCount(), toNext = 10 - S.stars % 10;
   show(`<div class="homewrap">${scene(S.bg)}<div class="homein"><header class="hero">
       <div class="stars">⭐ <b>${S.stars}</b></div><button id="mus" aria-label="Bật tắt nhạc" class="${S.music ? '' : 'off'}">🎵</button><button id="set" aria-label="Cài đặt cho bố mẹ">⚙️</button>
-      <div class="mascot">${S.masc === 'balo' ? petCat('chao') : mascot(S.masc)}</div><h1>Lớp học mèo con</h1><p>Hôm nay mình học gì nào?</p></header>
+      <div class="mascot">${S.masc === 'balo' ? petCat('chao') : mascot(S.masc)}</div><h1>Lớp học mèo con</h1><p>Hôm nay mình học gì nào?</p>
+      <button id="ageb" aria-label="Đổi bé hoặc đổi tuổi">${kidChip()}</button></header>
     ${warnHTML()}${seasonBanner()}${bedBanner()}
     <nav class="menu${S.age && !S.all ? ' a' + S.age : ''}">
       ${trainTile()}${advTile()}
-      <button class="m-learn" id="m1">${tileIc('learn', '🔢')}Học số<small>Học, tô số rồi luyện ngay</small></button>
-      <button class="m-abc" id="m8">${tileIc('abc', '✍🏻')}Chữ cái<small>29 chữ: nghe, tô nét, chơi</small></button>
-      <button class="m-practice" id="m2">${tileIc('practice', '🎯')}Luyện tập<small>Ôn theo nhóm 1–5, 6–10…</small></button>
+      <button class="m-learn" id="m1">${tileIc('learn', '🔢')}Học số<small>Học từng số · luyện tập số</small></button>
+      <button class="m-abc" id="m8">${tileIc('abc', '✍🏻')}Học chữ<small>29 chữ: nghe, tô nét, chơi</small></button>
       <button class="m-logic" id="m3">${tileIc('logic', '🧩')}Tư duy<small>Quan sát, phán đoán, ghi nhớ</small></button>
       <button class="m-math" id="m6">${tileIc('math', '➕')}Cộng trừ<small>Cộng, trừ, so sánh &gt; &lt; =</small></button>
       <button class="m-english" id="m4">${tileIc('english', '🔤')}Tiếng Anh<small>3 từ + 3 câu mỗi ngày</small></button>
@@ -283,7 +285,6 @@ function home(mode) {
       <div class="stk">${STICKERS.map((s, i) => `<span class="${i < k ? '' : 'lock'}">${i < k ? s : '❔'}</span>`).join('')}</div>
       ${k < STICKERS.length ? `<p class="hint">Còn ${toNext} ⭐ nữa là con có sticker mới!</p>` : `<p class="hint">Con đã sưu tập đủ rồi! 🏆</p>`}</section></div></div>`, true);
   $('#m1').onclick = learnMenu;
-  $('#m2').onclick = practiceMenu;
   $('#m3').onclick = () => gameMenu('Tư duy', 'logic', LOGIC, home);
   $('#m4').onclick = () => english();
   $('#m5').onclick = lifeMenu;
@@ -296,6 +297,7 @@ function home(mode) {
   $('#m16').onclick = gardenHome; $('#m17').onclick = marketHome; $('#m18').onclick = drawHome; $('#m19').onclick = nookHome; bindBanners(); fillMenu();
   if ($('#all')) $('#all').onclick = () => { S.all = S.all ? 0 : 1; save(); tick(); home('quiet'); };
   $('#set').onclick = settings;
+  $('#ageb').onclick = () => { tick(); kidOpen(); };
   $('#mus').onclick = () => { S.music = !S.music; save(); $('#mus').classList.toggle('off', !S.music); if (S.music) homeMusic(); else stopMusic(); };
   $('.mascot').onclick = () => { meow(); later(() => say(pick(CAT_LINES)), 500); };
   app.querySelectorAll('.menu button').forEach((b, i) => b.addEventListener('pointerdown', () => tone([523, 587, 659, 784, 880, 988, 1047][i % 7], .12, 0, 'triangle', .12)));
@@ -339,7 +341,7 @@ function settings() {
     <label>Nền trang chủ</label>${seg('bg', BGS)}
     <label>Nền các màn hình học</label>${seg('bgIn', BGS)}
     <p class="hint"><a href="chon-hinh.html">🎨 Mở trang xem mẫu icon &amp; nền</a></p>
-    <p class="hint">Nhóm số để ôn (1–5, 6–10…) chọn ngay trong mục Luyện tập.</p>
+    <p class="hint">Nhóm số để ôn (1–5, 6–10…) chọn ngay trong Học số › Luyện tập.</p>
     <label>Thời gian mỗi lượt chơi game</label>${seg('gmin', [[1, '1 phút'], [2, '2 phút'], [3, '3 phút']])}
     <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="pill" id="gift">🎟️ Tặng con 1 lượt chơi</button><span class="hint" style="margin:0">Đang có ${tickets()} lượt</span></div>
     <div class="row"><button class="pill" id="rs">Đặt lại từ đầu</button><button class="pill pri" id="cl">Xong</button></div></div>`;
@@ -349,7 +351,7 @@ function settings() {
     if (!b) return;
     if (b.id === 'cl') return home('quiet');
     if (b.id === 'gift') { S.gGift = (S.gGift || 0) + 1; save(); ding(); return settings(); }
-    if (b.id === 'rs') { if (!confirm('Xóa hết sao, sticker, bài đã học, nhà của mèo, vườn cây và tranh vẽ để làm lại từ đầu?')) return; S.stars = 0; S.done = {}; S.life = {}; S.lv = {}; S.lf = {}; S.gUsed = -1; S.gGift = 0; S.abc = {}; S.tr = {}; S.pet = PET_NEW(); S.egg = { open: 0, got: [], out: [] }; S.adv = { p: 0, seen: 0, wins: 0 }; S.dir = 0; S.train = { d: 0, p: 0, last: 0, n: 0 }; S.garden = GARDEN_NEW(); S.feel = []; S.seaDay = 0; ART = []; artSave(); save(); return home(); }
+    if (b.id === 'rs') { if (!confirm('Xóa hết sao, sticker, bài đã học, nhà của mèo, vườn cây và tranh vẽ để làm lại từ đầu?')) return; S.stars = 0; S.done = {}; S.life = {}; S.lv = {}; S.lf = {}; S.gUsed = -1; S.gGift = 0; S.abc = {}; S.tr = {}; S.gv = {}; S.pet = PET_NEW(); S.egg = { open: 0, got: [], out: [] }; S.adv = { p: 0, seen: 0, wins: 0 }; S.dir = 0; S.train = { d: 0, p: 0, last: 0, n: 0 }; S.garden = GARDEN_NEW(); S.feel = []; S.seaDay = 0; ART = []; artSave(); save(); return home(); }
     if (b.dataset.voice !== undefined) { S.voice = b.dataset.voice; save(); settings(); return say('Ngày xưa, có một bạn mèo con rất ngoan. Bạn luôn rửa tay trước khi ăn.'); }
     const k = b.dataset.k, v = b.dataset.v;
     S[k] = (k === 'sound' || k === 'music') ? v === 'true' : (k === 'ico' || k === 'bg' || k === 'bgIn' || k === 'txt' || k === 'hic' || k === 'masc') ? v : +v; if (k === 'age') S.all = 0; save(); applyTheme(); home('quiet'); settings();
@@ -458,24 +460,36 @@ function gameMenu(title, cls, list, back) {
     play(i < 0 ? { name: 'Trộn tất cả', mix: list } : list[i], cls, me);
   };
 }
+// Học số và Học chữ: mỗi mục một hàng thẻ, bấm để đổi phần
+const HUB = {
+  num: [['learn', '🔢', 'Học số', () => learnMenu()], ['practice', '🎯', 'Luyện tập', () => practiceMenu()]],
+  abc: [['abc', '🔤', 'Chữ cái', () => abcMenu()], ['ltc', '🎯', 'Luyện tập', () => abcPractice()]]
+};
+const hubTabs = (h, on) => `<nav class="hub ${h}">${HUB[h].map(([k, ic, t, , age], i) => k !== on && age > S.age && S.age && !S.all ? '' : `<button data-hub="${h}-${i}" class="${k === on ? 'on' : ''}"><span>${ic}</span>${t}</button>`).join('')}</nav>`;
+const bindHub = area => area.querySelectorAll('[data-hub]').forEach(b => { b.onclick = e => { e.stopPropagation(); tick(); const [h, i] = b.dataset.hub.split('-'); HUB[h][i][3](); }; });
 function practiceMenu() {
-  const area = frame('Luyện tập', 'practice', home);
+  const area = frame('Học số', 'learn', home);
   const [lo, hi] = RANGES[S.r];
-  area.innerHTML = `<div class="rangebox"><b>Con ôn nhóm số nào?</b>
+  area.innerHTML = hubTabs('num', 'practice') + `<div class="rangebox"><b>Con ôn nhóm số nào?</b>
       <div class="chips">${RANGES.map(([a, b], i) => `<button data-r="${i}" class="${i === S.r ? 'on' : ''}">${a} – ${b}</button>`).join('')}</div></div>` + tilesHTML(PRACTICE);
   area.onclick = e => {
     const c = e.target.closest('[data-r]'), b = e.target.closest('.tile');
     if (c) { S.r = +c.dataset.r; save(); tick(); return practiceMenu(); }
     if (!b) return;
     const i = +b.dataset.i;
-    play(i < 0 ? { name: `Ôn số ${lo} – ${hi}`, mix: PRACTICE } : PRACTICE[i], 'practice', practiceMenu, { lo, hi });
+    play(i < 0 ? { name: `Ôn số ${lo} – ${hi}`, mix: PRACTICE } : PRACTICE[i], 'learn', practiceMenu, { lo, hi });
   };
+  bindHub(area);
 }
+// nút sang bài trước / bài sau: game.nav = {prev, next}, mỗi bên {label, fn} hoặc không có
+const navBtn = (nav, k, cls = '') => nav && nav[k] ? `<button class="pill ${cls}" data-nav="${k}">${k === 'prev' ? '◀ ' : ''}${nav[k].label}${k === 'next' ? ' ▶' : ''}</button>` : '';
+const bindNav = (area, nav) => area.querySelectorAll('[data-nav]').forEach(b => { b.onclick = nav[b.dataset.nav].fn; });
 // game: 1 trò | {mix: [...]} chọn ngẫu nhiên | {seq: [...]} chơi lần lượt.  ctx: {lo, hi, n}
 function play(game, cls, back, ctx = {}) {
   const total = game.seq ? game.seq.length : (game.total || S.len);
   const area = frame(game.name, cls, back);
-  area.innerHTML = `<div class="dots"></div>`;
+  area.innerHTML = game.nav ? `<div class="qnav"><span>${navBtn(game.nav, 'prev')}</span><div class="dots"></div><span>${navBtn(game.nav, 'next')}</span></div>` : `<div class="dots"></div>`;
+  bindNav(area, game.nav);
   let i = 0, last = null; streak = 0;
   const step = () => {
     if (i >= total) return reward(game, cls, back, ctx);
@@ -490,17 +504,19 @@ function play(game, cls, back, ctx = {}) {
 }
 function reward(game, cls, back, ctx) {
   if (game.onEnd) game.onEnd();
-  const area = frame(game.name, cls, back);
+  const area = frame(game.name, cls, back), nx = game.nav && game.nav.next;
   area.innerHTML = `<div class="reward"><span class="big catbig">${pose('cup')}</span><h2>${game.endText || 'Giỏi lắm!'}</h2>
     <div class="medals">${'⭐'.repeat(Math.min(10, game.seq ? game.seq.length : (game.total || S.len)))}</div>
     <p class="hint">Con đang có ⭐ ${S.stars} ngôi sao · 🎁 ${stickerCount()} sticker</p>
-    <div class="row">${game.after ? `<button class="pill pri" id="aft">${game.after.label}</button>` : ''}
-      <button class="pill ${game.after ? '' : 'pri'}" id="again">🔁 Chơi lại</button><button class="pill" id="other">📋 Quay lại</button><button class="pill" id="hm">🏠 Về nhà</button></div></div>`;
+    ${game.nav ? `<div class="row">${navBtn(game.nav, 'prev')}${navBtn(game.nav, 'next', 'pri')}</div>` : ''}
+    <div class="row">${game.after ? `<button class="pill ${nx ? '' : 'pri'}" id="aft">${game.after.label}</button>` : ''}
+      <button class="pill ${game.after || nx ? '' : 'pri'}" id="again">🔁 Chơi lại</button><button class="pill" id="other">📋 Quay lại</button><button class="pill" id="hm">🏠 Về nhà</button></div></div>`;
   fanfare(); cheer(true); celebrate({ icon: pose('sao'), big: true });
   later(() => say(game.en ? 'Great job! You did it!' : (game.endSay || 'Giỏi lắm! Con được thêm sao rồi!'), game.en ? 'en' : 'vi'), 1300);
   $('#again').onclick = () => play(game, cls, back, ctx);
   $('#other').onclick = back; $('#hm').onclick = home;
   if (game.after) $('#aft').onclick = game.after.fn;
+  bindNav(area, game.nav);
   restCheck(4500); // vừa xong một lượt: lúc hợp để nghỉ mắt
 }
 
@@ -771,7 +787,7 @@ const LOGIC = [
 /* ===================== HỌC SỐ ===================== */
 function learnMenu() {
   const area = frame('Học số 1 – 20', 'learn', home);
-  area.innerHTML = `<p class="hint" style="text-align:center;margin:0 0 4px">Học từng nhóm 5 số · chạm một số để học, học xong luyện ngay · ✅ là số con đã luyện xong</p>` +
+  area.innerHTML = hubTabs('num', 'learn') + `<p class="hint" style="text-align:center;margin:0 0 4px">Học từng nhóm 5 số · chạm một số để học, học xong luyện ngay · ✅ là số con đã luyện xong</p>` +
     GROUPS.map(([a, b]) => `<section class="grp"><div class="grp-h"><h2>Số ${a} – ${b}</h2><button class="pill pri" data-g="${a}-${b}">🎯 Ôn ${a} – ${b}</button></div>
       <div class="grid20">${range(a, 5).map(n => `<button data-n="${n}" class="${S.done[n] ? 'dn' : ''}">${numH(n)}</button>`).join('')}</div></section>`).join('');
   area.onclick = e => {
@@ -779,6 +795,7 @@ function learnMenu() {
     if (g) { const [lo, hi] = g.dataset.g.split('-').map(Number); return play({ name: `Ôn số ${lo} – ${hi}`, mix: PRACTICE }, 'learn', learnMenu, { lo, hi }); }
     if (b) learnNum(+b.dataset.n);
   };
+  bindHub(area);
 }
 // 6 bài luyện riêng cho một số vừa học
 function drill(n) {

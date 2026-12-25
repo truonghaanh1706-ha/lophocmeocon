@@ -49,6 +49,9 @@ main { padding: 14px; }
 .tile.mix { background: var(--sun); }
 
 .dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 10px; }
+.qnav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.qnav > span { flex: 1; } .qnav > span:last-child { text-align: right; }
+.qnav .dots, html.fit .qnav .dots { margin: 0; } .qnav .pill { padding: 9px 16px; font-size: 17px; white-space: nowrap; }
 .dots i { width: 14px; height: 14px; border-radius: 50%; background: #0002; }
 .dots i.d { background: var(--ok); } .dots i.c { background: var(--sun); transform: scale(1.3); }
 
@@ -631,6 +634,7 @@ body.inner.bg-forest .scene.in { opacity: .6; }
 .bar .barcat { width: 52px; height: 44px; margin: -6px 4px -8px auto; flex: none; }
 .bar .barcat svg { width: 52px; display: block; margin-top: -10px; filter: drop-shadow(0 2px 0 #0002); }
 .bar .barcat + .stars { margin-left: 0; }
+@media (max-width: 480px) { .bar:has(#back) .barcat { display: none; } } /* có cả nút ◀ và 🏠: nhường chỗ cho tiêu đề */
 .sticker svg { width: 1.3em; display: block; margin: 0 auto; }
 .cattip { position: fixed; right: 12px; bottom: 12px; z-index: 60; display: flex; align-items: flex-end; gap: 4px; pointer-events: none; animation: tipIn .35s ease-out, tipOut .35s ease-in 1.35s forwards; }
 .cattip svg { width: clamp(84px, 20vw, 120px); display: block; filter: drop-shadow(0 4px 0 #0002); }
@@ -1069,6 +1073,14 @@ html.fit .sky, html.fit .field { height: min(520px, calc(var(--vh) - 220px)); }
 .cta.trgo { background: var(--train); font-size: 30px; padding: 20px; } .trgo span { margin-right: 10px; }
 .ticket { background: #FFF3D0; border: 4px dashed #E7B94A; border-radius: 22px; padding: 12px; margin-top: 14px; text-align: center; font-size: 20px; } .ticket small { color: var(--soft); font-size: 15px; }
 .ticket div { display: flex; justify-content: center; gap: 8px; margin: 8px 0; } .ticket span { width: min(12%, 56px); aspect-ratio: 1; border-radius: 50%; border: 3px solid #E7B94A; background: #fff; color: #A08A55; display: grid; place-items: center; font-size: 18px; } .ticket span.on { background: #FFE27A; font-size: clamp(22px, 6vw, 32px); } .ticket span.new { animation: pop .7s 2.6s backwards; }
+.hero #ageb { display: block; margin: 8px auto 0; background: #fff; border-radius: 99px; padding: 10px 18px; font-size: 18px; box-shadow: 0 3px 0 #0001; }
+/* hồ sơ từng bé */
+.kids { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.kid { background: #fff; border-radius: 26px; padding: 12px; box-shadow: 0 7px 0 #0002; text-align: center; } .kid.on { outline: 5px solid #FFC21A; }
+.kid > button:first-child { display: block; width: 100%; background: none; } .kid span { display: block; font-size: 64px; line-height: 1.2; } .kid b { display: block; font-size: 26px; overflow-wrap: anywhere; } .kid small { font-size: 17px; color: var(--soft); }
+.kid .pill { margin-top: 8px; padding: 8px 14px; font-size: 16px; background: #F1ECF7; }
+.kform { max-width: 480px; margin: 0 auto; } .kform label { display: block; margin: 14px 0 6px; font-size: 20px; } .kform input { width: 100%; box-sizing: border-box; font: inherit; font-size: 24px; padding: 12px 16px; border-radius: 18px; border: 3px solid #E3DAF0; background: #fff; color: var(--ink); user-select: text; -webkit-user-select: text; } #kmsg { min-height: 1.5em; }
+.ages .on { outline: 5px solid #FFC21A; }
 .agebox { text-align: center; } .agebox h2 { font-size: 28px; } .ages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .ages button { background: #fff; border-radius: 26px; padding: 14px 6px; box-shadow: 0 7px 0 #0002; } .ages button:active { transform: translateY(5px); box-shadow: 0 2px 0 #0002; } .ages svg { width: min(100%, 150px); } .ages b { font-size: 56px; line-height: 1; display: block; } .ages small { font-size: 18px; }
 /* chọn trò: ba nút to */
@@ -1192,3 +1204,29 @@ html.fit .sky, html.fit .field { height: min(520px, calc(var(--vh) - 220px)); }
 /* trang chủ: khói tàu và quả trong ô đứng yên, khỏi vẽ lại cả hình mỗi khung hình */
 .menu .puff circle { animation: none; opacity: .85; } .menu .puff circle:nth-child(2) { transform: translate(-16px, -14px) scale(1.1); } .menu .puff circle:nth-child(3) { transform: translate(-32px, -24px) scale(.9); }
 .fx i, .deco i { will-change: transform; } .scene.hold *, .scene.hold *::before { animation-play-state: paused !important; }
+
+/* ---------- Thẻ trong Học số / Học chữ ---------- */
+.hub { display: flex; gap: 8px; margin-bottom: 12px; background: #ffffffb0; border-radius: 99px; padding: 6px; }
+.hub button { flex: 1; min-width: 0; padding: 10px 4px; border-radius: 99px; background: none; color: var(--ink); font-size: clamp(16px, 4.4vw, 21px); white-space: nowrap; }
+.hub button span { margin-right: 6px; } .hub button.on { color: #fff; background: var(--learn); box-shadow: 0 4px 0 #0002; } .hub.abc button.on { background: var(--abc); }
+@media (max-width: 480px) { .hub button span { display: block; margin: 0; } .hub { border-radius: 26px; } .hub button { border-radius: 20px; padding: 6px 2px; } }
+
+/* ---------- Ghép vần ---------- */
+.gvw { font-size: clamp(84px, 24vw, 150px); line-height: 1.25; font-weight: 900; } .g-o { color: #E8503A; } .g-v { color: #2583D0; } .g-th { color: #2F9E5B; }
+.gridgv { grid-template-columns: repeat(5, minmax(0, 1fr)); } @media (max-width: 480px) { .gridgv { grid-template-columns: repeat(4, minmax(0, 1fr)); } .gridgv button { aspect-ratio: 1.25; } } .grp-h .pill { white-space: nowrap; flex: none; }
+.gridgv .gvw { font-size: clamp(26px, 7.5vw, 46px); } .opts .gvw { font-size: clamp(44px, 12vw, 76px); } .gvt { font-size: clamp(52px, 14vw, 88px); line-height: 1.2; font-weight: 900; }
+.gvbox { width: 100%; overflow-x: clip; display: flex; flex-direction: column; align-items: center; gap: 14px; } .gvres { background: none; display: flex; align-items: center; gap: 20px; animation: pop .6s 2.2s backwards; }
+.gvtrain { display: flex; justify-content: center; } .gvcar { position: relative; background: #fff; border: 5px solid currentColor; border-radius: 20px; min-width: 96px; height: 112px; padding: 0 14px; margin: 0 5px 16px; display: grid; place-items: center; box-shadow: 0 5px 0 #0001; animation: gvL 1.3s ease-out backwards; }
+.gvcar::before, .gvcar::after { content: ''; position: absolute; bottom: -18px; width: 24px; height: 24px; border-radius: 50%; background: #FFD95A; border: 6px solid #3B2F4A; box-sizing: border-box; } .gvcar::before { left: 12px; } .gvcar::after { right: 12px; }
+.gvcar + .gvcar { animation-name: gvR; } .gvcar .gvt { font-size: 60px; } .gvmark { width: 66px; display: block; } .opts .gvmark { width: 96px; margin: auto; color: #2F9E5B; }
+@keyframes gvL { from { transform: translateX(-90px); opacity: 0; } } @keyframes gvR { from { transform: translateX(90px); opacity: 0; } }
+.gvtrain.still .gvcar { animation: none; font-size: 50px; font-weight: 900; } .gvcar.now { background: #FFF4CC; border-style: dashed; } .gvcar.wait { opacity: .4; border-style: dashed; }
+.opts .gvhelp { background: var(--sun); color: var(--ink); } .gvpic { width: 1.15em; vertical-align: middle; }
+.gvcau { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 .35em; font-size: clamp(56px, 16vw, 110px); line-height: 1.3; } .gvcau button { background: none; font-size: inherit; font-weight: 900; color: var(--ink); padding: 0; }
+.gvhai { display: flex; justify-content: center; font-size: .72em; }
+
+/* ---------- Vị trí, so sánh ---------- */
+.vtsc { display: block; width: 100%; max-width: 300px; margin: auto; } .stage .vtsc { max-width: 380px; } .vtsc.cao { max-width: 150px; } .ssee { width: min(100%, 430px); } .opts.vthai { grid-template-columns: 1fr 1fr; } .opts.vthai button { padding: 12px; }
+html.fit .vtsc { max-height: 42vh; }
+@media (orientation: landscape) and (max-height: 500px) { html.fit .opts button.go { font-size: 26px; min-height: 80px; } html.fit .gvw { font-size: 92px; } html.fit .opts .gvw { font-size: 52px; } html.fit .gvbox { gap: 4px; } html.fit .stage .vtsc, html.fit .ssee { max-height: 62vh; } }
+@media (prefers-reduced-motion: reduce) { .gvcar, .gvres { animation: none; } }
