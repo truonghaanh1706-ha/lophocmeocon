@@ -101,7 +101,7 @@ const LESSONS = [
     s: [["Let's eat.", 'Mình ăn thôi.'], ['Time to sleep.', 'Đến giờ đi ngủ rồi.'], ['I can run.', 'Con biết chạy.']] },
   { t: 'Chào hỏi', w: [['hello', '👋🏻', 'xin chào'], ['thank you', '🙏🏻', 'cảm ơn'], ['sorry', '🥺', 'xin lỗi']],
     s: [['Hello, how are you?', 'Xin chào, bạn khỏe không?'], ['Thank you, mom.', 'Con cảm ơn mẹ.'], ['I am sorry.', 'Con xin lỗi.']] },
-  { t: 'Số đếm', w: [['one', '1️⃣', 'số một'], ['two', '2️⃣', 'số hai'], ['three', '3️⃣', 'số ba']],
+  { t: 'Số đếm', w: [['one', '1', 'số một'], ['two', '2', 'số hai'], ['three', '3', 'số ba']],
     s: [['I have one nose.', 'Con có một cái mũi.'], ['I have two hands.', 'Con có hai bàn tay.'], ['One, two, three, go!', 'Một, hai, ba, đi nào!']] },
   { t: 'Hình dạng', w: [['circle', '⭕', 'hình tròn'], ['square', '🟥', 'hình vuông'], ['heart', '❤️', 'trái tim']],
     s: [['The ball is a circle.', 'Quả bóng hình tròn.'], ['The box is a square.', 'Cái hộp hình vuông.'], ['I draw a heart.', 'Con vẽ một trái tim.']] },

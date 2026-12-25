@@ -22,6 +22,10 @@ if (!MASCOTS.some(m => m[0] === S.masc)) S.masc = 'balo';
 if (!S.bgV) { S.bg = 'forest'; S.bgV = 1; } // nền trang chủ mới: Rừng mèo
 if (!S.fontV) { S.txt = 'nunito'; S.fontV = 1; } // bố mẹ đã chọn Nunito
 if (!['toy', 'board', 'hero', 'emoji'].includes(S.hic) || S.hicV !== 2) { S.hic = 'toy'; S.hicV = 2; } // hình các ô trang chủ
+// Bộ Noto là font màu COLRv1 (kèm bảng SVG ~20 MB): iPhone/iPad/Safari vẽ ra ô trống → dùng Twemoji (COLRv0, máy nào cũng vẽ được).
+// Hỏi thẳng hãng trình duyệt vì mọi trình duyệt/webview trên iPhone đều là nhân Apple; máy khác thì hỏi có hỗ trợ COLRv1 không.
+const NOTO_OK = !/^Apple/.test(navigator.vendor) && !!window.CSS && CSS.supports('font-tech(color-COLRv1)');
+if (S.ico === 'noto' && !NOTO_OK) S.ico = 'twemoji';
 if (![5, 10, 20][S.mr]) S.mr = 1;
 if (!BGS.some(b => b[0] === S.bg)) S.bg = 'meadow';
 if (!BGS.some(b => b[0] === S.bgIn)) S.bgIn = 'sky';
@@ -328,7 +332,7 @@ function settings() {
     <label>Nhạc nền trang chủ</label>${seg('music', [[true, '🎵 Bật'], [false, 'Tắt']])}
     <label>Trang trí và quà theo mùa <small>(Tết, Trung thu, Giáng sinh)</small></label>${seg('sea', [[1, '🎉 Bật'], [0, 'Tắt']])}
     <label>Nhắc bé nghỉ mắt sau</label>${seg('rest', [[0, 'Tắt'], [15, '15 phút'], [20, '20 phút'], [30, '30 phút']])}
-    <label>Bộ icon</label>${seg('ico', ICONSETS.map(x => [x[0], x[1]]))}
+    <label>Bộ icon</label>${seg('ico', ICONSETS.filter(x => x[0] !== 'noto' || NOTO_OK).map(x => [x[0], x[1]]))}
     <label>Font chữ <small>(mỗi nút viết bằng chính font đó)</small></label><div class="seg fontseg">${FONTS.map(([v, t]) => `<button data-k="txt" data-v="${v}" class="txt-${v} ${S.txt === v ? 'on' : ''}">${t}<i>Ăn 123</i></button>`).join('')}</div>
     <label>Linh vật mèo trên trang chủ</label><div class="seg mascseg">${MASCOTS.map(([v, t]) => `<button data-k="masc" data-v="${v}" class="${S.masc === v ? 'on' : ''}">${mascot(v)}<i>${t}</i></button>`).join('')}</div>
     <label>Hình các ô ở trang chủ</label>${seg('hic', [['toy', 'Đồ chơi'], ['board', 'Bảng đen'], ['emoji', 'Biểu tượng'], ['hero', 'Mèo siêu nhân']])}
