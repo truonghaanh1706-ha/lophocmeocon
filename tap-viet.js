@@ -165,7 +165,7 @@ function traceNum(n) {
   }, 'learn', () => learnNum(n));
 }
 // thêm vào mục Luyện tập (và các lượt ôn trộn)
-PRACTICE.push({ id: 'trace', ic: '✍️', name: 'Tập tô số', run(area, done, c) { traceNumQ(N(c)).run(area, done); } });
+PRACTICE.push({ id: 'trace', ic: '✍🏻', name: 'Tập tô số', run(area, done, c) { traceNumQ(N(c)).run(area, done); } });
 P.trace = PRACTICE[PRACTICE.length - 1];
 
 /* ===================== CHỮ CÁI ===================== */
@@ -173,7 +173,7 @@ P.trace = PRACTICE[PRACTICE.length - 1];
 const ABC = [
   ['A', 'a', 'a', '👕', 'cái áo', 'áo'], ['Ă', 'ă', 'á', '🍚', 'ăn cơm', 'ăn'], ['Â', 'â', 'ớ', '🎵', 'âm nhạc', 'âm'],
   ['B', 'b', 'bờ', '🐮', 'con bò', 'bò'], ['C', 'c', 'cờ', '🐟', 'con cá', 'cá'], ['D', 'd', 'dờ', '🍉', 'dưa hấu', 'dưa'],
-  ['Đ', 'đ', 'đờ', '⏰', 'đồng hồ', 'đồng'], ['E', 'e', 'e', '👶', 'em bé', 'em'], ['Ê', 'ê', 'ê', '🐸', 'con ếch', 'ếch'],
+  ['Đ', 'đ', 'đờ', '⏰', 'đồng hồ', 'đồng'], ['E', 'e', 'e', '👶🏻', 'em bé', 'em'], ['Ê', 'ê', 'ê', '🐸', 'con ếch', 'ếch'],
   ['G', 'g', 'gờ', '🐔', 'con gà', 'gà'], ['H', 'h', 'hờ', '🌸', 'bông hoa', 'hoa'], ['I', 'i', 'i', '🤫', 'im lặng', 'im'],
   ['K', 'k', 'ca', '🍦', 'cây kem', 'kem'], ['L', 'l', 'lờ', '🍃', 'chiếc lá', 'lá'], ['M', 'm', 'mờ', '🐱', 'con mèo', 'mèo'],
   ['N', 'n', 'nờ', '🎀', 'cái nơ', 'nơ'], ['O', 'o', 'o', '🐝', 'con ong', 'ong'], ['Ô', 'ô', 'ô', '🚗', 'ô tô', 'ô'],
@@ -233,7 +233,7 @@ function abcLearn(i) {
   area.innerHTML = `<div class="card"><div class="huge c${i % 6} abcbig">${L[0]} ${L[1]}</div>
       <div class="row"><button class="spk" id="vi" aria-label="Nghe đọc chữ">🔊</button></div></div>
     <button class="card abcpic" id="pic"><span class="mid">${L[3]}</span><span class="word">${L[4].split(' ').map(w => w === L[5] ? `<b class="c${i % 6}">${w[0]}</b>${w.slice(1)}` : w).join(' ')}</span></button>
-    <button class="cta" id="tr" style="background:var(--abc)">✍️ Tập tô chữ ${L[0]} ${L[1]}<small>Tô chữ hoa rồi chữ thường${S.abc[L[1]] ? ' · ✅ đã tô xong' : ''}</small></button>
+    <button class="cta" id="tr" style="background:var(--abc)">✍🏻 Tập tô chữ ${L[0]} ${L[1]}<small>Tô chữ hoa rồi chữ thường${S.abc[L[1]] ? ' · ✅ đã tô xong' : ''}</small></button>
     <button class="cta still" id="qz">🎯 Chơi ôn chữ ${L[0]}<small>4 câu hỏi vui</small></button>
     <div class="row"><button class="pill" id="pv" ${i === 0 ? 'disabled' : ''}>◀ ${i ? 'Chữ ' + ABC[i - 1][0] : 'Chữ trước'}</button>
       <button class="pill" id="nx" ${i === last ? 'disabled' : ''}>${i < last ? 'Chữ ' + ABC[i + 1][0] : 'Chữ sau'} ▶</button></div>`;

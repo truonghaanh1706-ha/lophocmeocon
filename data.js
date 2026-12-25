@@ -33,7 +33,7 @@ const COLORS = [['🔴', 'màu đỏ'], ['🟡', 'màu vàng'], ['🔵', 'màu x
 const PAIRS = [
   ['🐶', '🦴', 'Bạn chó thích ăn gì?'], ['🐰', '🥕', 'Bạn thỏ thích ăn gì?'], ['🐵', '🍌', 'Bạn khỉ thích ăn gì?'],
   ['🐝', '🌸', 'Bạn ong thích đậu ở đâu?'], ['🐟', '🌊', 'Bạn cá sống ở đâu?'], ['🐦', '🪺', 'Bạn chim ngủ ở đâu?'],
-  ['🌧️', '☂️', 'Trời mưa mình cần gì?'], ['🦶', '👟', 'Bàn chân mang gì?'], ['🪥', '🦷', 'Bàn chải dùng để chải gì?']
+  ['🌧️', '☂️', 'Trời mưa mình cần gì?'], ['🦶🏻', '👟', 'Bàn chân mang gì?'], ['🪥', '🦷', 'Bàn chải dùng để chải gì?']
 ];
 
 // ----- Bài tư duy kiểu sách -----
@@ -53,7 +53,7 @@ const NEXTS = [
 ];
 
 // ----- Phần thưởng -----
-const CHEER = ['👍', '🌟', '👏', '🥳', '💯', '🏅', '😍', '🎯', '🚀', '💪'];
+const CHEER = ['👍🏻', '🌟', '👏🏻', '🥳', '💯', '🏅', '😍', '🎯', '🚀', '💪🏻'];
 const CONFETTI = ['🎉', '⭐', '🌟', '🎈', '💖', '✨', '🍭', '🌈'];
 // Cứ 10 sao bé nhận 1 sticker
 const STICKERS = ['🦄', '🐬', '🦖', '🐼', '🦁', '🐧', '🦋', '🐙', '🦊', '🐨', '🚀', '🏰', '🌈', '🎠', '🍦',
@@ -67,9 +67,9 @@ const LESSONS = [
     s: [['I like apples.', 'Con thích táo.'], ['The banana is yellow.', 'Quả chuối màu vàng.'], ['I want an orange.', 'Con muốn một quả cam.']] },
   { t: 'Màu sắc', w: [['red', '🔴', 'màu đỏ'], ['blue', '🔵', 'màu xanh dương'], ['yellow', '🟡', 'màu vàng']],
     s: [['It is red.', 'Nó màu đỏ.'], ['The sky is blue.', 'Bầu trời màu xanh.'], ['I like yellow.', 'Con thích màu vàng.']] },
-  { t: 'Gia đình', w: [['mom', '👩', 'mẹ'], ['dad', '👨', 'bố'], ['baby', '👶', 'em bé']],
+  { t: 'Gia đình', w: [['mom', '👩🏻', 'mẹ'], ['dad', '👨🏻', 'bố'], ['baby', '👶🏻', 'em bé']],
     s: [['I love you, mom.', 'Con yêu mẹ.'], ['This is my dad.', 'Đây là bố của con.'], ['The baby is sleeping.', 'Em bé đang ngủ.']] },
-  { t: 'Cơ thể', w: [['eye', '👁️', 'mắt'], ['nose', '👃', 'mũi'], ['hand', '✋', 'bàn tay']],
+  { t: 'Cơ thể', w: [['eye', '👁️', 'mắt'], ['nose', '👃🏻', 'mũi'], ['hand', '✋🏻', 'bàn tay']],
     s: [['I have two eyes.', 'Con có hai mắt.'], ['This is my nose.', 'Đây là mũi của con.'], ['Wash your hands.', 'Rửa tay nào.']] },
   { t: 'Đồ ăn', w: [['rice', '🍚', 'cơm'], ['milk', '🥛', 'sữa'], ['egg', '🥚', 'quả trứng']],
     s: [['I eat rice.', 'Con ăn cơm.'], ['I drink milk.', 'Con uống sữa.'], ['I want an egg.', 'Con muốn một quả trứng.']] },
@@ -97,9 +97,9 @@ const LESSONS = [
     s: [['The bird can fly.', 'Con chim biết bay.'], ['I see a bee.', 'Con thấy một con ong.'], ['The rabbit can jump.', 'Con thỏ biết nhảy.']] },
   { t: 'Đi học', w: [['book', '📖', 'quyển sách'], ['pencil', '✏️', 'bút chì'], ['bag', '🎒', 'cái cặp']],
     s: [['This is my book.', 'Đây là sách của con.'], ['I have a pencil.', 'Con có một cái bút chì.'], ['Where is my bag?', 'Cặp của con đâu rồi?']] },
-  { t: 'Hành động', w: [['eat', '🍽️', 'ăn'], ['sleep', '🛌', 'ngủ'], ['run', '🏃', 'chạy']],
+  { t: 'Hành động', w: [['eat', '🍽️', 'ăn'], ['sleep', '🛌🏻', 'ngủ'], ['run', '🏃🏻', 'chạy']],
     s: [["Let's eat.", 'Mình ăn thôi.'], ['Time to sleep.', 'Đến giờ đi ngủ rồi.'], ['I can run.', 'Con biết chạy.']] },
-  { t: 'Chào hỏi', w: [['hello', '👋', 'xin chào'], ['thank you', '🙏', 'cảm ơn'], ['sorry', '🥺', 'xin lỗi']],
+  { t: 'Chào hỏi', w: [['hello', '👋🏻', 'xin chào'], ['thank you', '🙏🏻', 'cảm ơn'], ['sorry', '🥺', 'xin lỗi']],
     s: [['Hello, how are you?', 'Xin chào, bạn khỏe không?'], ['Thank you, mom.', 'Con cảm ơn mẹ.'], ['I am sorry.', 'Con xin lỗi.']] },
   { t: 'Số đếm', w: [['one', '1️⃣', 'số một'], ['two', '2️⃣', 'số hai'], ['three', '3️⃣', 'số ba']],
     s: [['I have one nose.', 'Con có một cái mũi.'], ['I have two hands.', 'Con có hai bàn tay.'], ['One, two, three, go!', 'Một, hai, ba, đi nào!']] },

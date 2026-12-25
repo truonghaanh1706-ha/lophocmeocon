@@ -51,7 +51,7 @@ const petRoom = () => {
   return `<svg viewBox="0 0 800 480" class="room"><rect width="800" height="340" fill="${w[3]}"/>${range(0, 10).map(i => `<rect x="${i * 80 + 20}" width="40" height="340" fill="${w[4]}" opacity=".45"/>`).join('')}
     <rect x="322" y="70" width="156" height="150" rx="14" fill="#fff" stroke="#D9A86A" stroke-width="8"/><rect x="334" y="82" width="132" height="126" rx="6" fill="#BFE9FF"/><circle cx="436" cy="112" r="15" fill="#FFD23F"/><path d="M334 208v-26q34-30 66-6q36-22 66 2v30Z" fill="#8ED68A"/><path d="M400 82v126M334 146h132" stroke="#fff" stroke-width="7"/>
     <rect y="330" width="800" height="150" fill="#E9B98A"/><rect y="326" width="800" height="12" fill="#fff"/><path d="M0 380H800M0 430H800M130 338v42M420 338v42M690 338v42M260 380v50M560 380v50M100 430v50M460 430v50M720 430v50" stroke="#D9A372" stroke-width="3"/>
-    ${put(on.filter(d => d.floor))}${put(on.filter(d => !d.floor))}</svg>`;
+    ${artRoom()}${put(on.filter(d => d.floor))}${put(on.filter(d => !d.floor))}</svg>`;
 };
 
 let petTab = 'food';

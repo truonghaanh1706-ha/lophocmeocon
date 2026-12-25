@@ -65,14 +65,14 @@ const fileSrc = f => (typeof GIONG_DATA !== 'undefined' && GIONG_DATA[f]) || 'gi
 const khenOf = t => typeof KHEN !== 'undefined' && KHEN[t];
 // file hay dùng (lời khen, vỗ tay) được nạp sẵn trong warm để bé trả lời đúng là phát ngay, không bị trễ
 const warm = {};
-const audioOf = f => { const a = warm[f]; if (!a) return new Audio(fileSrc(f)); try { a.pause(); a.currentTime = 0; } catch (e) { } return a; };
+const audioOf = f => new Audio(fileSrc(f)); // luôn tạo mới: tua lại phần tử cũ không chạy được trên mọi máy chủ; warm chỉ để trình duyệt giữ sẵn file
 function say(text, lang = 'vi', rate) {
   if (!S.sound) return;
   const file = lang === 'vi' && khenOf(text);
   if (!file) return tts(text, lang, rate);
   hush();
   const a = clip = audioOf(file), id = nid;
-  const fail = () => { if (clip === a) clip = null; delete warm[file]; if (id === nid) tts(text, lang, rate); }; // hỏng file → trình duyệt đọc thay
+  const fail = () => { if (clip === a) clip = null; if (id === nid) tts(text, lang, rate); }; // hỏng file → trình duyệt đọc thay
   a.onended = () => { if (clip === a) clip = null; }; a.onerror = fail;
   a.play().catch(() => { if (clip === a) fail(); });
 }
@@ -169,11 +169,12 @@ function cheer(big) {
   if (!f) return clapSynth(big ? 2.4 : 1.3);
   if (cheerA) cheerA.pause();
   const a = cheerA = audioOf(f); a.volume = big ? .8 : .55;
-  let bad = false; const fail = () => { if (!bad) { bad = true; delete warm[f]; clapSynth(big ? 2.4 : 1.3); } };
+  let bad = false; const fail = () => { if (!bad) { bad = true; clapSynth(big ? 2.4 : 1.3); } };
   a.onerror = fail; a.play().catch(fail);
 }
 const RETRY = ['Thử lại nhé', 'Không sao, con thử lại nhé', 'Gần đúng rồi, con thử lại nào'];
-setTimeout(() => { // nạp sẵn sau khi trang đã hiện
+setTimeout(() => { // nạp sẵn sau khi trang đã hiện (bản một-file đã có sẵn tiếng trong bộ nhớ, nạp thêm chỉ làm nghẽn lúc mở)
+  if (typeof GIONG_DATA !== 'undefined') return;
   const H = typeof HOANHO !== 'undefined' ? [HOANHO.nho, ...(HOANHO.to || [])] : [];
   [...PRAISE.vi, ...RETRY].map(khenOf).concat(H).filter(Boolean).forEach(f => { const a = new Audio(); a.preload = 'auto'; a.src = fileSrc(f); warm[f] = a; });
 }, 1200);
@@ -210,11 +211,27 @@ function addStar() {
 
 /* ===================== Khung màn hình ===================== */
 // Màn hình bên trong có nền riêng (chọn trong ⚙️); trang chủ tự vẽ nền của nó
+// Trang chủ dài, nhiều hình động: hình nào ra khỏi màn hình thì tạm dừng, cuộn tới lại chạy tiếp
+let offObs = null;
+function restOffscreen() {
+  if (!window.IntersectionObserver) return;
+  offObs = new IntersectionObserver(list => list.forEach(x => x.target.classList.toggle('offscr', !x.isIntersecting)), { rootMargin: '100px' });
+  app.querySelectorAll('.scene > *, .hero .mascot, .menu > button').forEach(e => offObs.observe(e));
+}
+// đang cuộn thì cảnh nền đứng im, dành sức cho việc cuộn; ngừng tay một chút là chuyển động lại
+let holdT = 0;
+window.addEventListener('scroll', () => {
+  const s = $('.scene'); if (!s) return;
+  if (!holdT) s.classList.add('hold');
+  clearTimeout(holdT); holdT = setTimeout(() => { holdT = 0; $('.scene')?.classList.remove('hold'); }, 180);
+}, { passive: true });
 function show(html, isHome) {
+  if (offObs) { offObs.disconnect(); offObs = null; }
   if (!isHome) stopMusic(); // rời trang chủ → tắt nhạc
   document.body.className = isHome ? 'home bg-' + S.bg : 'inner bg-' + S.bgIn;
   tok++; hush(); closePanel();
   app.innerHTML = (isHome ? '' : scene(S.bgIn, true)) + html; window.scrollTo(0, 0);
+  if (isHome) restOffscreen();
 }
 const BARPOSE = { adv: 'dung', duel: 'cup', dir: 'sao', eggs: 'tim', learn: 'hocso', practice: 'luyentap', logic: 'tuduy', math: 'congtru', english: 'tienganh', life: 'kynang', game: 'game', abc: 'doc', pet: 'tim' };
 function frame(title, cls, back) {
@@ -228,25 +245,36 @@ const warnHTML = () => noVi()
   : `<div id="warn"></div>`;
 
 const tileIc = (k, e) => S.hic === 'toy' ? `<span class="big toy">${TOY(k)}</span>` : S.hic === 'board' ? `<span class="big tboard">${board(k)}</span>` : S.hic === 'hero' ? `<span class="big badge cat"><i>${hero(k)}</i></span>` : `<span class="big badge"><i>${e}</i></span>`;
+// số ô thay đổi theo tuổi và bề ngang: hàng nào thiếu ô thì ô cuối hàng giãn ra cho kín
+function fillMenu() {
+  const m = $('.menu'); if (!m || !m.clientWidth) return;
+  const list = [...m.children]; list.forEach(b => { b.style.gridColumn = ''; });
+  const end = Math.max(...list.map(b => b.offsetLeft + b.offsetWidth)), rows = {};
+  list.filter(b => b.offsetWidth).forEach(b => { const r = rows[b.offsetTop]; if (!r || b.offsetLeft > r.offsetLeft) rows[b.offsetTop] = b; });
+  const cols = getComputedStyle(m).gridTemplateColumns.split(' ').length, left = Math.min(...list.filter(b => b.offsetWidth).map(b => b.offsetLeft));
+  Object.values(rows).filter(b => b.offsetLeft + b.offsetWidth < end - 8).forEach(b => { b.style.gridColumn = `${Math.round((b.offsetLeft - left) / (end - left) * cols) + 1} / -1`; });
+}
+window.addEventListener('resize', fillMenu);
 function home(mode) {
   const k = stickerCount(), toNext = 10 - S.stars % 10;
   show(`<div class="homewrap">${scene(S.bg)}<div class="homein"><header class="hero">
       <div class="stars">⭐ <b>${S.stars}</b></div><button id="mus" aria-label="Bật tắt nhạc" class="${S.music ? '' : 'off'}">🎵</button><button id="set" aria-label="Cài đặt cho bố mẹ">⚙️</button>
       <div class="mascot">${S.masc === 'balo' ? petCat('chao') : mascot(S.masc)}</div><h1>Lớp học mèo con</h1><p>Hôm nay mình học gì nào?</p></header>
-    ${warnHTML()}
-    <nav class="menu">
-      ${advTile()}
+    ${warnHTML()}${seasonBanner()}${bedBanner()}
+    <nav class="menu${S.age && !S.all ? ' a' + S.age : ''}">
+      ${trainTile()}${advTile()}
       <button class="m-learn" id="m1">${tileIc('learn', '🔢')}Học số<small>Học, tô số rồi luyện ngay</small></button>
-      <button class="m-abc" id="m8">${tileIc('abc', '✍️')}Chữ cái<small>29 chữ: nghe, tô nét, chơi</small></button>
+      <button class="m-abc" id="m8">${tileIc('abc', '✍🏻')}Chữ cái<small>29 chữ: nghe, tô nét, chơi</small></button>
       <button class="m-practice" id="m2">${tileIc('practice', '🎯')}Luyện tập<small>Ôn theo nhóm 1–5, 6–10…</small></button>
       <button class="m-logic" id="m3">${tileIc('logic', '🧩')}Tư duy<small>Quan sát, phán đoán, ghi nhớ</small></button>
       <button class="m-math" id="m6">${tileIc('math', '➕')}Cộng trừ<small>Cộng, trừ, so sánh &gt; &lt; =</small></button>
       <button class="m-english" id="m4">${tileIc('english', '🔤')}Tiếng Anh<small>3 từ + 3 câu mỗi ngày</small></button>
       <button class="m-life" id="m5">${tileIc('life', '🌱')}Kỹ năng sống<small>${LIFE.length} phim ngắn có câu hỏi</small></button>
       <button class="m-pet" id="m9"><span class="big toy petic">${petCat('tim')}</span>Nhà của mèo<small>🪙 ${coins()} xu · cho mèo ăn, mặc đồ</small></button>
-      ${duelTile()}${dirTile()}${eggTile()}
+      ${gardenTile()}${marketTile()}${drawTile()}${moveTile()}${bandTile()}${nookTile()}${duelTile()}${dirTile()}${eggTile()}
       ${gameTile()}
     </nav>
+    ${S.age === 3 || S.age === 4 ? `<div class="row allrow"><button class="pill" id="all">${S.all ? `🐣 Chỉ hiện ô hợp ${S.age} tuổi` : '👀 Hiện tất cả các ô'}</button></div>` : ''}
     <section class="shelf"><h2>🎁 Bộ sưu tập sticker của con (${k}/${STICKERS.length})</h2>
       <div class="stk">${STICKERS.map((s, i) => `<span class="${i < k ? '' : 'lock'}">${i < k ? s : '❔'}</span>`).join('')}</div>
       ${k < STICKERS.length ? `<p class="hint">Còn ${toNext} ⭐ nữa là con có sticker mới!</p>` : `<p class="hint">Con đã sưu tập đủ rồi! 🏆</p>`}</section></div></div>`, true);
@@ -260,6 +288,9 @@ function home(mode) {
   $('#m8').onclick = abcMenu;
   $('#m9').onclick = petHome;
   $('#m0').onclick = advMap; $('#m10').onclick = duelHome; $('#m11').onclick = dirHome.bind(null, 0, {}); $('#m12').onclick = eggHome;
+  $('#m13').onclick = () => trainHome(); $('#m14').onclick = moveHome; $('#m15').onclick = bandHome;
+  $('#m16').onclick = gardenHome; $('#m17').onclick = marketHome; $('#m18').onclick = drawHome; $('#m19').onclick = nookHome; bindBanners(); fillMenu();
+  if ($('#all')) $('#all').onclick = () => { S.all = S.all ? 0 : 1; save(); tick(); home('quiet'); };
   $('#set').onclick = settings;
   $('#mus').onclick = () => { S.music = !S.music; save(); $('#mus').classList.toggle('off', !S.music); if (S.music) homeMusic(); else stopMusic(); };
   $('.mascot').onclick = () => { meow(); later(() => say(pick(CAT_LINES)), 500); };
@@ -268,7 +299,7 @@ function home(mode) {
   let lastName = '', lastAt = 0;
   const readName = b => {
     const name = ((b.querySelector('.gt') || b).childNodes ? [...(b.querySelector('.gt') || b).childNodes] : []).filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').trim();
-    if (!name || !audioOK || (name === lastName && Date.now() - lastAt < 1500)) return;
+    if (!name || !audioOK || Date.now() < greetEnd || (name === lastName && Date.now() - lastAt < 1500)) return;
     lastName = name; lastAt = Date.now(); say(name);
   };
   app.querySelectorAll('.menu button').forEach(b => {
@@ -288,12 +319,14 @@ function settings() {
   const o = document.createElement('div'); o.className = 'overlay';
   const seg = (key, vals) => `<div class="seg">${vals.map(([v, t]) => `<button data-k="${key}" data-v="${v}" class="${String(S[key]) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
   o.innerHTML = `<div class="panel"><h2>⚙️ Dành cho bố mẹ</h2>
+    <label>Tuổi của bé <small>(để chọn bài vừa sức)</small></label>${seg('age', [[3, '3 tuổi'], [4, '4 tuổi'], [5, '5 tuổi']])}
     <label>Số câu mỗi lượt chơi</label>${seg('len', [[3, '3 câu'], [5, '5 câu'], [10, '10 câu']])}
     <label>Tốc độ đọc đề bài (tiếng Việt)</label>${seg('rate', [[0.55, '🐢 Rất chậm'], [0.7, 'Chậm'], [0.9, 'Vừa']])}
     <label>Giọng đọc tiếng Việt</label>${voiceSeg()}
     <label>Âm thanh</label>${seg('sound', [[true, '🔊 Bật'], [false, '🔇 Tắt']])}
     <label>Bé trả lời bằng giọng nói 🎤</label>${typeof micSeg === 'function' ? micSeg(seg) : ''}
     <label>Nhạc nền trang chủ</label>${seg('music', [[true, '🎵 Bật'], [false, 'Tắt']])}
+    <label>Trang trí và quà theo mùa <small>(Tết, Trung thu, Giáng sinh)</small></label>${seg('sea', [[1, '🎉 Bật'], [0, 'Tắt']])}
     <label>Nhắc bé nghỉ mắt sau</label>${seg('rest', [[0, 'Tắt'], [15, '15 phút'], [20, '20 phút'], [30, '30 phút']])}
     <label>Bộ icon</label>${seg('ico', ICONSETS.map(x => [x[0], x[1]]))}
     <label>Font chữ <small>(mỗi nút viết bằng chính font đó)</small></label><div class="seg fontseg">${FONTS.map(([v, t]) => `<button data-k="txt" data-v="${v}" class="txt-${v} ${S.txt === v ? 'on' : ''}">${t}<i>Ăn 123</i></button>`).join('')}</div>
@@ -312,10 +345,10 @@ function settings() {
     if (!b) return;
     if (b.id === 'cl') return home('quiet');
     if (b.id === 'gift') { S.gGift = (S.gGift || 0) + 1; save(); ding(); return settings(); }
-    if (b.id === 'rs') { if (!confirm('Xóa hết sao, sticker, bài đã học và nhà của mèo để làm lại từ đầu?')) return; S.stars = 0; S.done = {}; S.life = {}; S.lv = {}; S.lf = {}; S.gUsed = -1; S.gGift = 0; S.abc = {}; S.tr = {}; S.pet = PET_NEW(); S.egg = { open: 0, got: [], out: [] }; S.adv = { p: 0, seen: 0, wins: 0 }; S.dir = 0; save(); return home(); }
+    if (b.id === 'rs') { if (!confirm('Xóa hết sao, sticker, bài đã học, nhà của mèo, vườn cây và tranh vẽ để làm lại từ đầu?')) return; S.stars = 0; S.done = {}; S.life = {}; S.lv = {}; S.lf = {}; S.gUsed = -1; S.gGift = 0; S.abc = {}; S.tr = {}; S.pet = PET_NEW(); S.egg = { open: 0, got: [], out: [] }; S.adv = { p: 0, seen: 0, wins: 0 }; S.dir = 0; S.train = { d: 0, p: 0, last: 0, n: 0 }; S.garden = GARDEN_NEW(); S.feel = []; S.seaDay = 0; ART = []; artSave(); save(); return home(); }
     if (b.dataset.voice !== undefined) { S.voice = b.dataset.voice; save(); settings(); return say('Ngày xưa, có một bạn mèo con rất ngoan. Bạn luôn rửa tay trước khi ăn.'); }
     const k = b.dataset.k, v = b.dataset.v;
-    S[k] = (k === 'sound' || k === 'music') ? v === 'true' : (k === 'ico' || k === 'bg' || k === 'bgIn' || k === 'txt' || k === 'hic' || k === 'masc') ? v : +v; save(); applyTheme(); home('quiet'); settings();
+    S[k] = (k === 'sound' || k === 'music') ? v === 'true' : (k === 'ico' || k === 'bg' || k === 'bgIn' || k === 'txt' || k === 'hic' || k === 'masc') ? v : +v; if (k === 'age') S.all = 0; save(); applyTheme(); home('quiet'); settings();
     if (k === 'rate') say('Con đếm xem, có mấy quả táo?');
   };
 }
@@ -324,7 +357,7 @@ function voiceSeg() {
   const list = voicesOf('vi'), cur = voiceFor('vi');
   if (!list.length) return `<p class="hint">Máy chưa có giọng đọc tiếng Việt. Hãy mở web bằng Microsoft Edge.</p>`;
   const nice = n => n.replace(/^(Microsoft|Google)\s*/, '').replace(/\s*-\s*Vietnamese.*$/i, '').replace(/\(Vietnam\)/i, '').trim();
-  return `<div class="seg">${list.map(v => `<button data-voice="${v.name}" class="${cur && cur.name === v.name ? 'on' : ''}">${/HoaiMy/i.test(v.name) ? '👩 ' : /NamMinh|\bAn\b/i.test(v.name) ? '👨 ' : '🗣️ '}${nice(v.name)}${isNatural(v) ? ' ✨' : ''}</button>`).join('')}</div>
+  return `<div class="seg">${list.map(v => `<button data-voice="${v.name}" class="${cur && cur.name === v.name ? 'on' : ''}">${/HoaiMy/i.test(v.name) ? '👩🏻 ' : /NamMinh|\bAn\b/i.test(v.name) ? '👨🏻 ' : '🗣️ '}${nice(v.name)}${isNatural(v) ? ' ✨' : ''}</button>`).join('')}</div>
     <p class="hint">Bấm vào một giọng để nghe thử.${list.some(isNatural) ? ' ✨ là giọng tự nhiên (cần mạng).' : ' Máy này chỉ có giọng máy. Mở web bằng <b>Microsoft Edge</b> (có mạng) để có giọng <b>HoaiMy</b> đọc tự nhiên, dễ nghe hơn nhiều.'}</p>`;
 }
 
@@ -474,10 +507,10 @@ const PRACTICE = [
       ask(area, { text: `Có mấy ${name}?`, speak: `Con đếm xem, có mấy ${name}?`, stage: objs(e, n),
         opts: numOpts(near(n, c), n), done });
   } },
-  { id: 'listen', ic: '👂', name: 'Nghe và chọn số', run(area, done, c) {
+  { id: 'listen', ic: '👂🏻', name: 'Nghe và chọn số', run(area, done, c) {
       const n = N(c);
       const p = ask(area, { text: noVi() ? `Số <b>${VI_NUM[n]}</b> ở đâu?` : 'Nghe và chọn số đúng', speak: `Số ${VI_NUM[n]} ở đâu?`,
-        stage: `<button class="spk" style="width:110px;height:110px;font-size:56px">👂</button>`,
+        stage: `<button class="spk" style="width:110px;height:110px;font-size:56px">👂🏻</button>`,
         opts: near(n, c).map(x => ({ h: numH(x), ok: x === n })), done });
       p.stage.querySelector('button').onclick = () => say(`Số ${VI_NUM[n]}`);
   } },
@@ -506,7 +539,7 @@ const PRACTICE = [
         stage: `<div class="seq">${before.map(numH).join('')}<span class="q">?</span></div>`,
         opts: numOpts(near(n, c), n), done });
   } },
-  { id: 'tap', ic: '👆', name: 'Chạm để đếm', run(area, done, c) {
+  { id: 'tap', ic: '👆🏻', name: 'Chạm để đếm', run(area, done, c) {
       const n = N(c), [e, name] = pick(ITEMS);
       const p = prompt(area, `Chạm vào từng ${name} để đếm`, `Con chạm vào từng ${name} để đếm nhé`);
       // đếm xong thì bé tự chọn số vừa đếm được (số ghi trên từng con vẫn còn để bé nhìn lại)
@@ -637,7 +670,7 @@ const LOGIC = [
       const line = (e, k) => `<div class="line">${`<span>${e}</span>`.repeat(k)}</div>`;
       ask(area, { text: `Mỗi bạn một ${fn}. Có đủ không?`, speak: `Mỗi ${wn} ăn một ${fn}. Có đủ ${fn} cho các bạn không?`,
         stage: `<div class="lines">${line(who, a)}${line(food, b)}</div>`,
-        opts: [{ h: '👍<small>Đủ rồi</small>', ok: enough }, { h: '🙅<small>Còn thiếu</small>', ok: !enough }], done });
+        opts: [{ h: '👍🏻<small>Đủ rồi</small>', ok: enough }, { h: '🙅🏻<small>Còn thiếu</small>', ok: !enough }], done });
   } },
   { ic: '🙈', name: 'Bạn nào trốn mất?', run(area, done) {
       const three = sample(FRIENDS, 3), gone = pick(three);
@@ -668,7 +701,7 @@ const LOGIC = [
       ask(area, { text: ans[2], stage: `<div class="seq">${mid(ans[0])}${mid('➡️')}<span class="q">?</span></div>`,
         opts: three.map(p => ({ h: p[1], ok: p === ans })), done });
   } },
-  { ic: '🤝', name: 'Đi cùng nhau', run(area, done) {
+  { ic: '🤝🏻', name: 'Đi cùng nhau', run(area, done) {
       const three = sample(PAIRS, 3), ans = pick(three);
       ask(area, { text: ans[2], stage: `<div class="seq"><span class="huge">${ans[0]}</span><span class="q">?</span></div>`,
         opts: three.map(p => ({ h: p[1], ok: p === ans })), done });
@@ -682,7 +715,7 @@ const LOGIC = [
         stage: `<div class="seq">${seq.slice(0, 5).map(x => `<span>${x}</span>`).join('')}<span class="q">?</span></div>`,
         opts: shuffle(set).map(x => ({ h: x, ok: x === ans })), done });
   } },
-  { ic: '🕵️', name: 'Tìm hình khác loại', run(area, done) {
+  { ic: '🕵🏻', name: 'Tìm hình khác loại', run(area, done) {
       const [ka, kb] = sample(Object.keys(CATS), 2), same = Math.random() < .4;
       const a = pick(CATS[ka].items), odd = pick(CATS[kb].items);
       const three = same ? [a, a, a] : sample(CATS[ka].items, 3);
@@ -759,7 +792,7 @@ function learnNum(n) {
       <div class="word">${VI_NUM[n]}</div><div class="en">English: ${EN_NUM[n]}</div>
       <div class="row"><button class="spk" id="vi" aria-label="Nghe tiếng Việt">🔊</button><button class="pill" id="en">🇬🇧 ${EN_NUM[n]}</button></div></div>
     <div class="card" style="margin-top:14px"><div id="cnt"></div><p class="hint">Chạm vào từng ${name} để đếm cùng bé</p></div>
-    <button class="cta" id="trn" style="background:var(--abc)">✍️ Tập tô số ${n}<small>Đưa mèo con đi theo nét${S.tr[n] ? ' · ✅ đã tô xong' : ''}</small></button>
+    <button class="cta" id="trn" style="background:var(--abc)">✍🏻 Tập tô số ${n}<small>Đưa mèo con đi theo nét${S.tr[n] ? ' · ✅ đã tô xong' : ''}</small></button>
     <button class="cta still" id="dr">🎯 Luyện tập số ${n}<small>6 bài để con nhớ số ${n}${S.done[n] ? ' · ✅ đã luyện xong' : ''}</small></button>
     <div class="row"><button class="pill" id="pv" ${n === 1 ? 'disabled' : ''}>◀ Số ${n - 1}</button>
       <button class="pill" id="nx" ${n === 20 ? 'disabled' : ''}>Số ${n + 1} ▶</button></div>`;
@@ -1009,9 +1042,9 @@ function lifeWatch(i) {
 // Trình duyệt chỉ cho phát tiếng sau lần chạm đầu tiên → lần đầu mở web sẽ chào khi bé chạm vào màn hình
 const GREETS = ['Meo meo! Chào con! Hôm nay mình học gì nào?', 'Meo! Mèo con chào bạn nhỏ! Con chọn một bài nhé!', 'Chào con yêu! Mình cùng học thật vui nào!'];
 const CAT_LINES = ['Meo meo! Con giỏi lắm!', 'Meo! Mình cùng học nhé!', 'Meo meo! Mèo con thích con lắm!', 'Meo! Con chạm vào một ô để học nhé!'];
-let audioOK = false, musicOn = 0;
+let audioOK = false, musicOn = 0, greetEnd = 0; // greetEnd: đang chào thì không đọc tên ô nằm sẵn dưới con trỏ
 function homeSound() {
-  if (!audioOK || $('#rest')) return;
+  if (!audioOK || $('#rest, #sleep')) return;
   homeMusic();                       // nhạc bật ngay khi vào trang chủ
   meow(.2); meow(.9, 1.15);
   later(() => say(pick(GREETS)), 1500);
@@ -1027,7 +1060,7 @@ function stopMusic() {
   mg = null;
 }
 function homeMusic() {
-  if (!audioOK || $('#rest') || !S.music || !S.sound || !document.body.classList.contains('home') || mg) return;
+  if (!audioOK || $('#rest, #sleep') || !S.music || !S.sound || !document.body.classList.contains('home') || mg) return;
   try { mg = ac.createGain(); mg.gain.value = 1; mg.connect(ac.destination); } catch (e) { return; }
   const id = ++musicOn, beat = .3, out = mg;
   let bar = 0, t = ac.currentTime + .05;
@@ -1041,17 +1074,23 @@ function homeMusic() {
   };
   play();
 }
-// thử phát ngay khi mở web (được nếu trình duyệt cho phép tự phát âm thanh)
+// Mở bộ nhạc (AudioContext) có thể chặn cả trang vài giây trên máy chậm → KHÔNG mở lúc tải trang, chỉ mở khi sắp có nhạc.
+const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+function wakeAc() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) { } }
+// thử phát một tiếng im lặng: trình duyệt cho phép thì mèo chào luôn, không thì hiện cửa lớp
+const HUSH_WAV = 'data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAAAACAgICAgICAgICAgICAgICA';
 function tryAutoplay() {
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    if (ac.state === 'running') { audioOK = true; return homeSound(); }
-    ac.resume().then(() => { if (ac.state === 'running' && !audioOK) { audioOK = true; if (document.body.classList.contains('home')) homeSound(); } }).catch(() => { });
-  } catch (e) { }
+  if (!S.sound) return;
+  new Audio(HUSH_WAV).play().then(() => {
+    if (audioOK) return;
+    audioOK = true; $('#door')?.remove();
+    if (!document.body.classList.contains('home') || $('#rest, #sleep')) return;
+    greetEnd = Date.now() + 4000; say(pick(GREETS)); setTimeout(() => { wakeAc(); homeMusic(); }, 700);
+  }).catch(() => { });
 }
 // lần chạm đầu tiên (bất kỳ đâu) mở khoá âm thanh và bật nhạc
 document.addEventListener('pointerdown', e => {
-  if (audioOK) return;
+  if (audioOK || e.target.closest('#door')) return; // cửa lớp tự lo phần tiếng
   audioOK = true;
   try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) { }
   // chạm vào ô menu / mèo / nút thì để nút đó tự phát tiếng; chạm chỗ trống thì mèo chào
@@ -1059,5 +1098,16 @@ document.addEventListener('pointerdown', e => {
   if (e.target.closest('.menu button, .mascot, #set, #mus')) homeMusic(); // chỉ nhạc, không chào
   else homeSound();
 }, true);
-window.addEventListener('load', tryAutoplay);
+// trình duyệt chặn tiếng tự phát → hiện "cửa lớp" kín màn hình: bé chạm một cái là mèo chào và có nhạc ngay
+function showDoor() {
+  if (audioOK || !S.sound || $('.overlay') || $('#rest') || !document.body.classList.contains('home')) return;
+  const d = document.createElement('button'); d.id = 'door'; d.className = 'overlay';
+  d.innerHTML = `<span class="doorcat">${petCat('chao')}</span><b>Chạm vào mèo để vào lớp nhé!</b><i>👆🏻</i>`;
+  d.onclick = () => { // phải phát ngay trong lần chạm thì điện thoại, iPad mới cho kêu
+    audioOK = true; greetEnd = Date.now() + 4000; d.remove(); if (APPLE) wakeAc(); // iPhone, iPad chỉ cho mở nhạc ngay trong lần chạm
+    say(pick(GREETS)); setTimeout(() => { wakeAc(); homeMusic(); }, APPLE ? 0 : 700); // lời chào trước; bộ nhạc mở sau vì có máy mất vài giây
+  };
+  document.body.append(d);
+}
+window.addEventListener('load', () => { tryAutoplay(); setTimeout(showDoor, 400); });
 // home() được gọi ở cuối games.js (sau khi nạp xong phần trò chơi)

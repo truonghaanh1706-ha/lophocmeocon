@@ -83,7 +83,7 @@ function choose(k, v) {
   catch (e) { document.getElementById('msg').textContent = 'Không lưu được trên trình duyệt này — hãy đổi trong ⚙️ ở trang chủ.'; }
   render();
 }
-const SAMPLE = '🐶🐱🐰🐻🐼🐵🐷🐸🦊🐯🐘🦁 🍎🍌🍊🍇🍓🍉 🚗🚌🚲✈️🚆 ⭐🎈🌸🦋🐟🐥 👟🧢☂️🧣🎁🥕 🔴🟡🔵🟢 🔢🎯🧩🔤 👍🌟👏🥳🏆🔥';
+const SAMPLE = '🐶🐱🐰🐻🐼🐵🐷🐸🦊🐯🐘🦁 🍎🍌🍊🍇🍓🍉 🚗🚌🚲✈️🚆 ⭐🎈🌸🦋🐟🐥 👟🧢☂️🧣🎁🥕 🔴🟡🔵🟢 🔢🎯🧩🔤 👍🏻🌟👏🏻🥳🏆🔥';
 function render() {
   const c = cur();
   document.getElementById('icons').innerHTML = ICONSETS.map(([id, name, desc]) => `

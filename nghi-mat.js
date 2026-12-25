@@ -23,8 +23,10 @@ setInterval(() => {
   if (busy && restDue(5) && !$('.overlay') && !$('.timer')) startRest(); // không cắt ngang lượt chơi game đang đếm giờ
 }, 5000);
 
-const REST_TIPS = [['🪟', 'Con nhìn ra cửa sổ, tìm thứ ở xa thật xa nhé!'], ['💧', 'Con uống một ngụm nước nhé!'], ['🙆', 'Con vươn vai thật cao nào!'],
-  ['🙈', 'Con nhắm mắt lại, đếm đến mười nhé!'], ['🤸', 'Con đứng dậy nhảy như bạn thỏ nào!'], ['🤗', 'Con chạy đi ôm bố mẹ một cái nhé!']];
+const REST_TIPS = [['🪟', 'Con nhìn ra cửa sổ, tìm thứ ở xa thật xa nhé!'], ['💧', 'Con uống một ngụm nước nhé!'], ['🙆🏻', 'Con vươn vai thật cao nào!'],
+  ['🙈', 'Con nhắm mắt lại, đếm đến mười nhé!'], ['🤸🏻', 'Con đứng dậy nhảy như bạn thỏ nào!'], ['🤗', 'Con chạy đi ôm bố mẹ một cái nhé!'],
+  // lấy từ trò Mèo bảo, bé làm
+  ['🐘', 'Con dậm chân thật to như bạn voi nào!'], ['🐦', 'Con dang tay, vỗ cánh như bạn chim nhé!'], ['🌬️', 'Con hít vào thật sâu, rồi thở ra thật chậm nhé!'], ['🔴', 'Con tìm một thứ màu đỏ trong nhà nhé!']];
 function startRest() {
   if ($('#rest')) return;
   if (S.restEnd < Date.now()) S.restEnd = Date.now() + REST_MIN * 60000;
@@ -37,7 +39,8 @@ function startRest() {
   document.body.append(d); app.inert = true;
   const [tip, clock, go, skip] = ['.resttip', '.restclock', '#restgo', '#restskip'].map(s => d.querySelector(s));
   let i = -1, awake = false;
-  const nextTip = () => { i = (i + 1) % REST_TIPS.length; tip.innerHTML = `<span>${REST_TIPS[i][0]}</span>${REST_TIPS[i][1]}`; if (i || audioOK) say(REST_TIPS[i][1]); };
+  const tips = [REST_TIPS[0], ...shuffle(REST_TIPS.slice(1))]; // nhìn xa trước, còn lại mỗi lần một khác
+  const nextTip = () => { i = (i + 1) % tips.length; tip.innerHTML = `<span>${tips[i][0]}</span>${tips[i][1]}`; if (i || audioOK) say(tips[i][1]); };
   const end = () => { clearInterval(iv); clearTimeout(t0); clearTimeout(hold); S.use = 0; S.useAt = Date.now(); S.restEnd = 0; save(); hush(); d.remove(); app.inert = false; lastAct = Date.now(); home('quiet'); };
   const tick = () => {
     const left = S.restEnd - Date.now(), s = Math.max(0, Math.ceil(left / 1000));
@@ -55,7 +58,7 @@ function startRest() {
   skip.oncontextmenu = e => e.preventDefault();
   go.onclick = end;
   const iv = setInterval(tick, 1000);
-  tip.innerHTML = `<span>${REST_TIPS[0][0]}</span>${REST_TIPS[0][1]}`; i = 0; tick();
+  tip.innerHTML = `<span>${tips[0][0]}</span>${tips[0][1]}`; i = 0; tick();
 }
 // tải lại trang trong giờ nghỉ thì vẫn nghỉ tiếp
 window.addEventListener('load', () => { if (S.rest && S.restEnd > Date.now()) startRest(); });
